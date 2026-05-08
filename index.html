@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schulz Rent a Bike · Cala Ratjada, Mallorca</title>
+  <meta name="description" content="Alquiler de bicicletas, scooters y motos en Cala Ratjada, Mallorca. Más de 30 años de experiencia. Reserva online." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- AOS (scroll animations) -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    /* =============================================
+       VARIABLES
+    ============================================= */
+    :root {
+      --blue:       #0055FF;
+      --blue-dark:  #003ACC;
+      --blue-light: #E8F0FF;
+      --navy:       #0A1628;
+      --white:      #ffffff;
+      --gray:       #F4F6FA;
+      --gray-mid:   #9CA3AF;
+      --text:       #111827;
+      --radius:     16px;
+      --shadow:     0 8px 40px rgba(0,85,255,0.12);
+      --trans:      0.3s ease;
+    }
+
+    /* =============================================
+       NAVBAR
+    ============================================= */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 20px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--trans), box-shadow var(--trans), padding var(--trans);
+    }
+    #navbar.scrolled {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.08);
+      padding: 14px 5%;
+    }
+    .nav-logo {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--white);
+      text-decoration: none;
+      transition: color var(--trans);
+    }
+    #navbar.scrolled .nav-logo { color: var(--navy); }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color var(--trans);
+    }
+    #navbar.scrolled .nav-links a { color: var(--text); }
+    .nav-links a:hover { color: var(--white); }
+    #navbar.scrolled .nav-links a:hover { color: var(--blue); }
+    .nav-cta {
+      background: var(--blue);
+      color: var(--white) !important;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-weight: 600 !important;
+      font-size: 0.85rem !important;
+      transition: transform var(--trans), box-shadow var(--trans), background var(--trans) !important;
+    }
+    .nav-cta:hover { background: var(--blue-dark) !important; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,85,255,0.35) !important; }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      width: 24px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: background var(--trans);
+    }
+    #navbar.scrolled .hamburger span { background: var(--navy); }
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--white);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-decoration: none;
+    }
+    .mobile-close {
+      position: absolute;
+      top: 24px; right: 5%;
+      font-size: 2rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--navy);
+    }
+
+    /* =============================================
+       HERO
+    ============================================= */
+    #hero {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0A1628 0%, #003ACC 50%, #0055FF 100%);
+      z-index: 0;
+    }
+    /* Animated gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb-1 { width: 500px; height: 500px; background: #0055FF; top: -100px; right: -100px; animation-delay: 0s; }
+    .orb-2 { width: 350px; height: 350px; background: #00C9FF; bottom: -50px; left: -50px; animation-delay: 3s; }
+    .orb-3 { width: 250px; height: 250px; background: #7B61FF; top: 40%; left: 30%; animation-delay: 6s; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(20px, -20px) scale(1.05); }
+    }
+    /* Grid overlay */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 20px;
+      max-width: 860px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+    }
+    .hero-badge span { width: 6px; height: 6px; background: #00FF88; border-radius: 50%; }
+    .hero-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 20px;
+      opacity: 0;
+    }
+    .hero-title .accent { color: #00C9FF; }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: rgba(255,255,255,0.7);
+      font-weight: 400;
+      max-width: 500px;
+      margin: 0 auto 40px;
+      opacity: 0;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+    }
+    .btn-primary {
+      background: var(--white);
+      color: var(--blue);
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--trans), box-shadow var(--trans);
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(255,255,255,0.25); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--white);
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 2px solid rgba(255,255,255,0.3);
+      transition: border-color var(--trans), background var(--trans);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.05); }
+    .hero-scroll {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+      animation: scrollDown 2s ease infinite;
+    }
+    @keyframes scrollDown {
+      0% { opacity: 1; transform: scaleY(0); transform-origin: top; }
+      50% { opacity: 1; transform: scaleY(1); transform-origin: top; }
+      100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; }
+    }
+
+    /* =============================================
+       STATS BAR
+    ============================================= */
+    .stats-bar {
+      background: var(--navy);
+      padding: 32px 5%;
+      display: flex;
+      justify-content: center;
+      gap: 80px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      text-align: center;
+      color: var(--white);
+    }
+    .stat-number {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #00C9FF;
+      display: block;
+    }
+    .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    /* =============================================
+       SECTIONS COMMON
+    ============================================= */
+    section { padding: 100px 5%; }
+    .section-tag {
+      display: inline-block;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--gray-mid);
+      max-width: 480px;
+      line-height: 1.7;
+    }
+    .section-header { margin-bottom: 64px; }
+
+    /* =============================================
+       VEHICLES
+    ============================================= */
+    #vehicles { background: var(--gray); }
+    .filters {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .filter-btn {
+      padding: 10px 24px;
+      border-radius: 50px;
+      border: 2px solid #E5E7EB;
+      background: var(--white);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-mid);
+      cursor: pointer;
+      transition: all var(--trans);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-light);
+    }
+    .vehicles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 28px;
+    }
+    .vehicle-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+      transition: transform var(--trans), box-shadow var(--trans);
+      cursor: pointer;
+    }
+    .vehicle-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0,85,255,0.15);
+    }
+    .vehicle-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: linear-gradient(135deg, #E8F0FF, #C7D8FF);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+    .vehicle-body { padding: 24px; }
+    .vehicle-category {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .vehicle-name {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .vehicle-features {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .vehicle-feat {
+      background: var(--gray);
+      color: #4B5563;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-weight: 500;
+    }
+    .vehicle-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .vehicle-price { font-family: 'Poppins', sans-serif; }
+    .vehicle-price .from { font-size: 0.75rem; color: var(--gray-mid); display: block; }
+    .vehicle-price .amount { font-size: 1.6rem; font-weight: 800; color: var(--navy); }
+    .vehicle-price .per { font-size: 0.8rem; color: var(--gray-mid); }
+    .btn-reserve {
+      background: var(--blue);
+      color: var(--white);
+      padding: 12px 22px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform var(--trans), box-shadow var(--trans), background var(--trans);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-reserve:hover { background: var(--blue-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,85,255,0.35); }
+    /* Hidden via filter */
+    .vehicle-card.hidden { display: none; }
+
+    /* =============================================
+       BENEFITS
+    ============================================= */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 32px;
+    }
+    .benefit-item {
+      text-align: center;
+      padding: 40px 24px;
+      border-radius: var(--radius);
+      border: 1px solid #E5E7EB;
+      transition: border-color var(--trans), transform var(--trans), box-shadow var(--trans);
+    }
+    .benefit-item:hover {
+      border-color: var(--blue);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .benefit-icon {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .benefit-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+    .benefit-text { font-size: 0.875rem; color: var(--gray-mid); line-height: 1.6; }
+
+    /* =============================================
+       TESTIMONIALS
+    ============================================= */
+    #testimonials { background: var(--navy); color: var(--white); overflow: hidden; }
+    #testimonials .section-title { color: var(--white); }
+    .testimonials-track {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+    }
+    .testimonials-track::-webkit-scrollbar { display: none; }
+    .testimonial-card {
+      min-width: 360px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      padding: 36px;
+      scroll-snap-align: start;
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+    .stars { color: #FFD700; font-size: 1rem; margin-bottom: 16px; }
+    .t-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+    .t-author {
+      font-weight: 700;
+      color: var(--white);
+      font-size: 0.9rem;
+    }
+    .t-country { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+    .testimonials-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: background var(--trans);
+    }
+    .dot.active { background: #00C9FF; }
+
+    /* =============================================
+       CONTACT / FORM
+    ============================================= */
+    #contact { background: var(--gray); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .contact-info h2 { margin-bottom: 24px; }
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .contact-icon {
+      width: 48px; height: 48px;
+      background: var(--blue-light);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .contact-label { font-size: 0.8rem; color: var(--gray-mid); font-weight: 500; }
+    .contact-value {
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 1rem;
+      text-decoration: none;
+      transition: color var(--trans);
+    }
+    .contact-value:hover { color: var(--blue); }
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 48px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.06);
+    }
+    .form-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 32px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4B5563;
+      margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #E5E7EB;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color var(--trans), box-shadow var(--trans);
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(0,85,255,0.1);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-submit {
+      width: 100%;
+      padding: 16px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--trans), box-shadow var(--trans), background var(--trans);
+      margin-top: 8px;
+    }
+    .form-submit:hover {
+      background: var(--blue-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,85,255,0.35);
+    }
+
+    /* =============================================
+       CTA SECTION
+    ============================================= */
+    #cta {
+      background: linear-gradient(135deg, var(--blue) 0%, #003ACC 100%);
+      text-align: center;
+      padding: 120px 5%;
+    }
+    #cta .section-title { color: var(--white); font-size: clamp(2rem, 4vw, 3.5rem); }
+    #cta p {
+      color: rgba(255,255,255,0.75);
+      font-size: 1.1rem;
+      max-width: 480px;
+      margin: 16px auto 48px;
+      line-height: 1.7;
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.5);
+      padding: 64px 5% 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand p {
+      font-size: 0.875rem;
+      line-height: 1.7;
+      margin-top: 16px;
+      max-width: 300px;
+    }
+    .footer-logo {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .footer-heading {
+      color: var(--white);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color var(--trans);
+    }
+    .footer-links a:hover { color: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* =============================================
+       MOBILE STICKY BAR
+    ============================================= */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--white);
+      padding: 12px 20px;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+      z-index: 900;
+      gap: 12px;
+      align-items: center;
+    }
+    .mobile-bar a {
+      flex: 1;
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .mobile-bar .bar-call { background: var(--gray); color: var(--navy); }
+    .mobile-bar .bar-book { background: var(--blue); color: var(--white); }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .stats-bar { gap: 32px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+      section { padding: 80px 5%; }
+      body { padding-bottom: 76px; }
+      .testimonial-card { min-width: 290px; }
+    }
+    @media (max-width: 480px) {
+      .benefits-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================
+       NAVBAR
+  ============================================= -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">🚴 Schulz Rent a Bike</a>
+    <ul class="nav-links">
+      <li><a href="#vehicles">Vehículos</a></li>
+      <li><a href="#benefits">Ventajas</a></li>
+      <li><a href="#testimonials">Opiniones</a></li>
+      <li><a href="#contact">Contacto</a></li>
+      <li><a href="#contact" class="nav-cta">Reservar ahora →</a></li>
+    </ul>
+    <button class="hamburger" aria-label="Menú" onclick="document.querySelector('.mobile-menu').classList.add('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu">
+    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')">✕</button>
+    <a href="#vehicles" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Vehículos</a>
+    <a href="#benefits" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Ventajas</a>
+    <a href="#testimonials" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Opiniones</a>
+    <a href="#contact" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Contacto</a>
+    <a href="#contact" class="btn-reserve" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Reservar ahora →</a>
+  </div>
+
+  <!-- =============================================
+       HERO
+  ============================================= -->
+  <section id="hero">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span></span> Cala Ratjada · Mallorca · Desde 1994</div>
+      <h1 class="hero-title" id="heroTitle">
+        Explora Mallorca<br>
+        <span class="accent">a tu ritmo.</span>
+      </h1>
+      <p class="hero-subtitle" id="heroSub">
+        Más de 30 años ayudando a descubrir la isla en bicicleta, scooter y moto. Reserva en 2 minutos.
+      </p>
+      <div class="hero-actions" id="heroActions">
+        <a href="#contact" class="btn-primary">🚴 Reservar ahora</a>
+        <a href="#vehicles" class="btn-secondary">Ver vehículos →</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       STATS BAR
+  ============================================= -->
+  <div class="stats-bar">
+    <div class="stat-item" data-aos="fade-up" data-aos-delay="0">
+      <span class="stat-number" data-target="30">0</span>
+      <span class="stat-label">Años de experiencia</span>
+    </div>
+    <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+      <span class="stat-number" data-target="5000">0</span>
+      <span class="stat-label">Clientes al año</span>
+    </div>
+    <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+      <span class="stat-number">4.8 ⭐</span>
+      <span class="stat-label">Valoración media</span>
+    </div>
+    <div class="stat-item" data-aos="fade-up" data-aos-delay="300">
+      <span class="stat-number" data-target="50">0</span>
+      <span class="stat-label">Vehículos disponibles</span>
+    </div>
+  </div>
+
+  <!-- =============================================
+       VEHICLES
+  ============================================= -->
+  <section id="vehicles">
+    <div class="section-header">
+      <div class="section-tag">Nuestra flota</div>
+      <h2 class="section-title">Elige tu vehículo.<br>Empieza la aventura.</h2>
+      <p class="section-sub">Toda la flota revisada y lista para salir. Entrega en nuestro local en Cala Ratjada.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="bici">🚴 Bicicletas</button>
+      <button class="filter-btn" data-filter="ebike">⚡ E-Bikes</button>
+      <button class="filter-btn" data-filter="scooter">🛵 Scooters</button>
+      <button class="filter-btn" data-filter="moto">🏍️ Motos</button>
+    </div>
+
+    <!-- Cards grid -->
+    <div class="vehicles-grid">
+
+      <div class="vehicle-card" data-category="bici" data-aos="fade-up" data-aos-delay="0">
+        <div class="vehicle-img">🚵</div>
+        <div class="vehicle-body">
+          <div class="vehicle-category">Bicicleta de montaña</div>
+          <div class="vehicle-name">Orbea MX 40</div>
+          <div class="vehicle-features">
+            <span class="vehicle-feat">Suspensión delantera</span>
+            <span class="vehicle-feat">Rutas MTB</span>
+            <span class="vehicle-feat">Nivel intermedio</span>
+          </div>
+          <div class="vehicle-footer">
+            <div class="vehicle-price">
+              <span class="from">Desde</span>
+              <span class="amount">18€</span>
+              <span class="per">/día</span>
+            </div>
+            <a href="#contact" class="btn-reserve">Reservar</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-card" data-category="bici" data-aos="fade-up" data-aos-delay="100">
+        <div class="vehicle-img">🚴</div>
+        <div class="vehicle-body">
+          <div class="vehicle-category">Bicicleta de carretera</div>
+          <div class="vehicle-name">Scott Speedster</div>
+          <div class="vehicle-features">
+            <span class="vehicle-feat">Ligera</span>
+            <span class="vehicle-feat">Rutas asfaltadas</span>
+            <span class="vehicle-feat">Para todos</span>
+          </div>
+          <div class="vehicle-footer">
+            <div class="vehicle-price">
+              <span class="from">Desde</span>
+              <span class="amount">22€</span>
+              <span class="per">/día</span>
+            </div>
+            <a href="#contact" class="btn-reserve">Reservar</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-card" data-category="bici" data-aos="fade-up" data-aos-delay="200">
+        <div class="vehicle-img">🚲</div>
+        <div class="vehicle-body">
+          <div class="vehicle-category">Bicicleta urbana</div>
+          <div class="vehicle-name">City Comfort</div>
+          <div class="vehicle-features">
+            <span class="vehicle-feat">Cesta incluida</span>
+            <span class="vehicle-feat">Paseo costero</span>
+            <span class="vehicle-feat">Para todos</span>
+          </div>
+          <div class="vehicle-footer">
+            <div class="vehicle-price">
+              <span class="from">Desde</span>
+              <span class="amount">12€</span>
+              <span class="per">/día</span>
+            </div>
+            <a href="#contact" class="btn-reserve">Reservar</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-card" data-category="ebike" data-aos="fade-up" data-aos-delay="0">
+        <div class="vehicle-img">⚡</div>
+        <div class="vehicle-body">
+          <div class="vehicle-category">Bicicleta eléctrica</div>
+          <div class="vehicle-name">E-Bike Trek Rail</div>
+          <div class="vehicle-features">
+            <span class="vehicle-feat">60 km batería</span>
+            <span class="vehicle-feat">Sin esfuerzo</span>
+            <span class="vehicle-feat">Para todos</span>
+          </div>
+          <div class="vehicle-footer">
+            <div class="vehicle-price">
+              <span class="from">Desde</span>
+              <span class="amount">28€</span>
+              <span class="per">/día</span>
+            </div>
+            <a href="#contact" class="btn-reserve">Reservar</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-card" data-category="scooter" data-aos="fade-up" data-aos-delay="100">
+        <div class="vehicle-img">🛵</div>
+        <div class="vehicle-body">
+          <div class="vehicle-category">Scooter</div>
+          <div class="vehicle-name">Honda Vision 50cc</div>
+          <div class="vehicle-features">
+            <span class="vehicle-feat">Sin carnet moto</span>
+            <span class="vehicle-feat">Ciudad y costa</span>
+            <span class="vehicle-feat">Para todos</span>
+          </div>
+          <div class="vehicle-footer">
+            <div class="vehicle-price">
+              <span class="from">Desde</span>
+              <span class="amount">35€</span>
+              <span class="per">/día</span>
+            </div>
+            <a href="#contact" class="btn-reserve">Reservar</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-card" data-category="moto" data-aos="fade-up" data-aos-delay="200">
+        <div class="vehicle-img">🏍️</div>
+        <div class="vehicle-body">
+          <div class="vehicle-category">Moto</div>
+          <div class="vehicle-name">Yamaha NMAX 125</div>
+          <div class="vehicle-features">
+            <span class="vehicle-feat">Carnet A1 o B</span>
+            <span class="vehicle-feat">Potencia</span>
+            <span class="vehicle-feat">Con experiencia</span>
+          </div>
+          <div class="vehicle-footer">
+            <div class="vehicle-price">
+              <span class="from">Desde</span>
+              <span class="amount">45€</span>
+              <span class="per">/día</span>
+            </div>
+            <a href="#contact" class="btn-reserve">Reservar</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =============================================
+       BENEFITS
+  ============================================= -->
+  <section id="benefits">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">Por qué elegirnos</div>
+      <h2 class="section-title">30 años. Una sola elección.</h2>
+      <p class="section-sub">Empresa familiar con décadas de experiencia en Cala Ratjada. Sabemos lo que necesitas.</p>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-item" data-aos="fade-up" data-aos-delay="0">
+        <span class="benefit-icon">🏆</span>
+        <div class="benefit-title">30 años de experiencia</div>
+        <p class="benefit-text">Desde 1994 alquilando vehículos en Mallorca. Sabemos lo que funciona.</p>
+      </div>
+      <div class="benefit-item" data-aos="fade-up" data-aos-delay="80">
+        <span class="benefit-icon">📍</span>
+        <div class="benefit-title">En Cala Ratjada</div>
+        <p class="benefit-text">A 2 minutos del puerto. Sales directo a las mejores rutas de la isla.</p>
+      </div>
+      <div class="benefit-item" data-aos="fade-up" data-aos-delay="160">
+        <span class="benefit-icon">🛠️</span>
+        <div class="benefit-title">Flota revisada</div>
+        <p class="benefit-text">Cada vehículo puesto a punto antes de entregártelo. Siempre.</p>
+      </div>
+      <div class="benefit-item" data-aos="fade-up" data-aos-delay="240">
+        <span class="benefit-icon">🗺️</span>
+        <div class="benefit-title">Consejo local</div>
+        <p class="benefit-text">Te recomendamos la ruta perfecta según tu nivel y lo que quieres ver.</p>
+      </div>
+      <div class="benefit-item" data-aos="fade-up" data-aos-delay="320">
+        <span class="benefit-icon">⚡</span>
+        <div class="benefit-title">Reserva en 2 min</div>
+        <p class="benefit-text">Online, sin complicaciones. Confirmación inmediata por email.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       TESTIMONIALS
+  ============================================= -->
+  <section id="testimonials">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag" style="background:rgba(255,255,255,0.1);color:#00C9FF">Opiniones</div>
+      <h2 class="section-title">Lo que dicen<br>nuestros clientes.</h2>
+    </div>
+    <div class="testimonials-track" id="testimonialsTrack">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-text">"Alquilamos bicicletas para toda la familia. El trato fue excelente y los precios muy razonables. Repetiremos el año que viene."</p>
+        <div class="t-author">Sarah M.</div>
+        <div class="t-country">🇩🇪 Alemania</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-text">"El scooter estaba perfecto, nos lo explicaron todo y nos dieron un mapa con rutas. Imprescindible en Cala Ratjada."</p>
+        <div class="t-author">Javier R.</div>
+        <div class="t-country">🇪🇸 Madrid</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-text">"Super helpful staff, great bikes and fair prices. We rode along the coast every morning — an amazing experience!"</p>
+        <div class="t-author">Tom B.</div>
+        <div class="t-country">🇬🇧 United Kingdom</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-text">"Toller Service, gepflegte Fahrräder und wirklich faire Preise. Wir kommen nächstes Jahr wieder!"</p>
+        <div class="t-author">Klaus W.</div>
+        <div class="t-country">🇩🇪 Deutschland</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-text">"La e-bike fue una revelación. Subí a Sa Mesquida sin sudar. El equipo super amable y muy buen precio."</p>
+        <div class="t-author">Laura P.</div>
+        <div class="t-country">🇪🇸 Barcelona</div>
+      </div>
+    </div>
+    <div class="testimonials-dots" id="dots"></div>
+  </section>
+
+  <!-- =============================================
+       CTA
+  ============================================= -->
+  <section id="cta" data-aos="fade-up">
+    <h2 class="section-title">Tu próxima ruta<br>empieza aquí.</h2>
+    <p>No esperes. La mejor forma de descubrir Mallorca es sobre ruedas — y nosotros llevamos 30 años sabiéndolo.</p>
+    <a href="#contact" class="btn-primary" style="font-size:1.1rem;padding:18px 48px">🚴 Reservar ahora</a>
+  </section>
+
+  <!-- =============================================
+       CONTACT
+  ============================================= -->
+  <section id="contact">
+    <div class="contact-grid">
+      <div class="contact-info" data-aos="fade-right">
+        <div class="section-tag">Contacto</div>
+        <h2 class="section-title">Reserva o<br>pregúntanos.</h2>
+        <p class="section-sub" style="margin-bottom:40px">Estamos en Cala Ratjada, listos para ayudarte a elegir el vehículo perfecto para tu ruta.</p>
+        <div class="contact-detail">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Teléfono</div>
+            <a href="tel:+34971563031" class="contact-value">+34 971 563 031</a>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Dirección</div>
+            <span class="contact-value">Cala Ratjada, Mallorca</span>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-label">Horario</div>
+            <span class="contact-value">Abierto todos los días en temporada</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card" data-aos="fade-left">
+        <div class="form-title">Formulario de reserva</div>
+        <form onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nombre</label>
+              <input type="text" placeholder="Tu nombre" required />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" placeholder="tu@email.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Vehículo</label>
+            <select required>
+              <option value="">Selecciona un vehículo</option>
+              <option>🚵 Bicicleta de montaña — desde 18€/día</option>
+              <option>🚴 Bicicleta de carretera — desde 22€/día</option>
+              <option>🚲 Bicicleta urbana — desde 12€/día</option>
+              <option>⚡ E-Bike — desde 28€/día</option>
+              <option>🛵 Scooter 50cc — desde 35€/día</option>
+              <option>🏍️ Moto 125cc — desde 45€/día</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fecha recogida</label>
+              <input type="date" required />
+            </div>
+            <div class="form-group">
+              <label>Fecha devolución</label>
+              <input type="date" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notas (opcional)</label>
+            <textarea placeholder="Talla, número de unidades, preguntas..." rows="3"></textarea>
+          </div>
+          <button type="submit" class="form-submit">Enviar solicitud de reserva →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       FOOTER
+  ============================================= -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">🚴 Schulz Rent a Bike</div>
+        <p>Empresa familiar con más de 30 años alquilando bicicletas, scooters y motos en Cala Ratjada, Mallorca. Tu aventura empieza con nosotros.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Vehículos</div>
+        <ul class="footer-links">
+          <li><a href="#vehicles">Bicicletas</a></li>
+          <li><a href="#vehicles">E-Bikes</a></li>
+          <li><a href="#vehicles">Scooters</a></li>
+          <li><a href="#vehicles">Motos</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Contacto</div>
+        <ul class="footer-links">
+          <li><a href="tel:+34971563031">+34 971 563 031</a></li>
+          <li><a href="#contact">Formulario de reserva</a></li>
+          <li><a href="#">Cala Ratjada, Mallorca</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 Schulz Rent a Bike · Cala Ratjada, Mallorca</span>
+      <span>Diseño moderno · Todos los derechos reservados</span>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky bar -->
+  <div class="mobile-bar">
+    <a href="tel:+34971563031" class="bar-call">📞 Llamar</a>
+    <a href="#contact" class="bar-book">🚴 Reservar ahora</a>
+  </div>
+
+  <!-- =============================================
+       SCRIPTS
+  ============================================= -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script>
+
+    // ---- AOS init ----
+    AOS.init({ duration: 700, once: true, offset: 60 });
+
+    // ---- Navbar scroll effect ----
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ---- GSAP Hero animation ----
+    window.addEventListener('load', () => {
+      if (typeof gsap !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero text reveal
+        gsap.to('#heroTitle', { opacity: 1, y: 0, duration: 1, delay: 0.3, ease: 'power3.out',
+          from: { y: 40 } });
+        gsap.fromTo('#heroTitle', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, delay: 0.3, ease: 'power3.out' });
+        gsap.fromTo('#heroSub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, delay: 0.6, ease: 'power3.out' });
+        gsap.fromTo('#heroActions', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.9, ease: 'power3.out' });
+
+        // Parallax orbs on scroll
+        gsap.to('.orb-1', {
+          y: -80,
+          scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+        });
+        gsap.to('.orb-2', {
+          y: -50,
+          scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+        });
+      }
+    });
+
+    // ---- Animated counters ----
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target);
+      if (!target) return;
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = (target >= 1000 ? Math.floor(current).toLocaleString('es-ES') : Math.floor(current)) + '+';
+      }, 25);
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); observer.unobserve(e.target); } });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('[data-target]').forEach(el => observer.observe(el));
+
+    // ---- Vehicle filters ----
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.vehicle-card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        cards.forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // ---- Testimonials auto-scroll + dots ----
+    const track = document.getElementById('testimonialsTrack');
+    const dotsContainer = document.getElementById('dots');
+    const testimonialCards = track.querySelectorAll('.testimonial-card');
+    testimonialCards.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('click', () => scrollTo(i));
+      dotsContainer.appendChild(dot);
+    });
+    function scrollTo(i) {
+      const card = testimonialCards[i];
+      track.scrollTo({ left: card.offsetLeft - 20, behavior: 'smooth' });
+      document.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('active', i === j));
+    }
+    let current = 0;
+    setInterval(() => {
+      current = (current + 1) % testimonialCards.length;
+      scrollTo(current);
+    }, 4000);
+
+    // ---- Form submit ----
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.form-submit');
+      btn.textContent = '✓ Solicitud enviada — te contactamos pronto';
+      btn.style.background = '#16a34a';
+      btn.disabled = true;
+    }
+
+  </script>
+</body>
+</html>
